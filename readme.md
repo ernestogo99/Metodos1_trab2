@@ -56,6 +56,20 @@ Caso essa condição seja satisfeita, o deslocamento deverá ser identificado co
 
 ---
 
+## 2.2 Como rodar
+
+Execute o comando na raiz do projeto
+
+```
+make run
+```
+
+para limpar os resíduos execute:
+
+```
+make clean
+```
+
 ## 3. Fundamentação matemática
 
 ### 3.1. Sistema de equações lineares
@@ -222,6 +236,66 @@ $$
 ### Precisão
 
 A precisão será informada pelo usuário durante a execução.
+
+## 5. Estrutura de pastas
+
+O projeto seguirá uma organização orientada a objetos, separando as responsabilidades em diretórios específicos.
+
+```text
+metodos-numericos-2/
+├── include/
+│   ├── matrices/
+│   │   ├── matrix.h
+│   │   └── identitymatrix.h
+│   ├── methods/
+│   │   ├── linearsystemmethod.h
+│   │   ├── jacobimethod.h
+│   │   └── gaussseidelmethod.h
+│   ├── results/
+│   │   ├── iterationstep.h
+│   │   └── linearsystemresult.h
+│   ├── services/
+│   │   ├── matrixinverseservice.h
+│   │   ├── displacementservice.h
+│   │   └── comparisonservice.h
+│   ├── views/
+│   │   ├── consoleview.h
+│   │   └── simulationinput.h
+│   ├── application/
+│   │   └── application.h
+│   └── factory/
+│       └── factory.h
+├── src/
+│   ├── matrices/
+│   ├── methods/
+│   ├── services/
+│   ├── views/
+│   ├── application/
+│   ├── factory/
+│   └── main.cpp
+├── Makefile
+└── README.md
+```
+
+### 5.1. Responsabilidades das classes
+
+| Classe                 | Responsabilidade                                         |
+| ---------------------- | -------------------------------------------------------- |
+| `Matrix`               | Armazenar e manipular matrizes.                          |
+| `IdentityMatrix`       | Construir matrizes identidade.                           |
+| `LinearSystemMethod`   | Definir o contrato dos métodos iterativos.               |
+| `JacobiMethod`         | Implementar Gauss-Jacobi.                                |
+| `GaussSeidelMethod`    | Implementar Gauss-Seidel.                                |
+| `IterationStep`        | Armazenar informações de cada iteração.                  |
+| `LinearSystemResult`   | Armazenar solução, erro, resíduo e histórico.            |
+| `MatrixInverseService` | Calcular a matriz inversa coluna por coluna.             |
+| `DisplacementService`  | Calcular e analisar os deslocamentos.                    |
+| `ComparisonService`    | Comparar os métodos e seus resultados.                   |
+| `Factory`              | Instanciar os métodos numéricos.                         |
+| `ConsoleView`          | Gerenciar entradas, menus e apresentação dos resultados. |
+| `Application`          | Coordenar o funcionamento do sistema.                    |
+
+---
 
 ## Etapas de desenvolvimento
 
