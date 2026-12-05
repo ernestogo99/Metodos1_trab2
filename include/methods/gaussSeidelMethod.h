@@ -1,8 +1,7 @@
-
 #ifndef GAUSSSEIDELMETHOD_H
 #define GAUSSSEIDELMETHOD_H
 
-#include "linearsystemmethod.h"
+#include "linearSystemMethod.h"
 
 class GaussSeidelMethod : public LinearSystemMethod {
 public:
@@ -10,7 +9,8 @@ public:
         const Matrix& A,
         const vector<double>& b,
         double epsilon,
-        size_t maxIterations = 1000
+        size_t maxIterations = 1000,
+        const vector<double>& initialGuess = {}
     ) const override;
 };
 
