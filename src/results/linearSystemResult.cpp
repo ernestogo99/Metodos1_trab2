@@ -1,3 +1,4 @@
+
 #include "linearSystemResult.h"
 
 using namespace std;

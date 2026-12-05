@@ -3,6 +3,9 @@
 #include "jacobiMethod.h"
 #include "gaussSeidelMethod.h"
 #include "matrixInverseService.h"
+#include "displacementService.h"
+#include "comparisonService.h"
+#include "factory.h"
 #include <iostream>
 #include <vector>
 #include <iomanip>
@@ -47,10 +50,10 @@ int main() {
         cout << "Novo elemento A[0][0]: "
              << A.getElement(0, 0) << endl;
 
-   
+
         A.setElement(0, 0, 5);
 
-     
+
         vector<double> b = {1, 2, 3};
 
         vector<double> result = A.multiply(b);
@@ -73,7 +76,7 @@ int main() {
             cout << endl;
         }
 
-  
+
         cout << "\n=== TESTE DE VALIDACOES ===\n";
 
         try {
@@ -93,7 +96,7 @@ int main() {
                  << error.what() << endl;
         }
 
-  
+
 
     }
     catch (const exception& error) {
@@ -185,7 +188,7 @@ int main() {
     } catch (const exception& error) {
         cerr << "Erro: " << error.what() << endl;
         return 1;
-    }    
+    }
 
 
      try {
@@ -291,7 +294,93 @@ int main() {
         return 1;
     }
 
-    return 0;
+    try {
+        Matrix A({
+            {5, 3, 1},
+            {5, 6, 1},
+            {1, 6, 7}
+        });
+
+        vector<double> b = {1, 2, 3};
+        double solverEpsilon = 0.000001;
+
+        MatrixInverseService inverseService;
+        DisplacementService displacementService;
+
+        cout << "\n=== ETAPA 6: DESLOCAMENTOS COM FACTORY (LIMITE PADRAO 0.4 cm) ===\n\n";
+
+        vector<MethodEntry> methods = Factory::createDefaultMethods();
+
+        for (const auto& entry : methods) {
+            Matrix inverse = inverseService.calculateInverse(
+                A,
+                *entry.method,
+                solverEpsilon
+            );
+
+            DisplacementResult defaultResult = displacementService.calculateAndAnalyze(
+                inverse,
+                b
+            );
+
+            displacementService.printReport(defaultResult, entry.name);
+            cout << endl;
+        }
+
+        cout << "\n=== ETAPA 7: COMPARACAO COMPLETA DOS METODOS (FACTORY + COMPARISON SERVICE) ===\n";
+
+        ComparisonService comparisonService;
+        vector<MethodComparisonItem> referenceComparison = comparisonService.compare(
+            A,
+            b,
+            solverEpsilon
+        );
+        comparisonService.printDetailedReport(referenceComparison);
+
+        cout << "\n=== TESTE: CRITERIOS DE CONVERGENCIA (LINHAS E SASSENFELD) ===\n\n";
+        cout << "Matriz de referencia - Criterio das linhas: "
+             << (LinearSystemMethod::satisfiesRowCriterion(A) ? "Sim" : "Nao") << endl;
+        cout << "Matriz de referencia - Criterio de Sassenfeld: "
+             << (LinearSystemMethod::satisfiesSassenfeldCriterion(A) ? "Sim" : "Nao") << endl;
+
+        cout << "\n=== TESTE: ISOLAMENTO AUTOMATICO DO GAUSS-SEIDEL (x_i^0 = b_i / a_ii) ===\n\n";
+        auto seidelMethod = Factory::createMethod(MethodType::GaussSeidel);
+        LinearSystemResult autoInitResult = seidelMethod->solve(A, b, solverEpsilon);
+        LinearSystemResult zeroInitResult = seidelMethod->solve(A, b, solverEpsilon, 1000, {0.0, 0.0, 0.0});
+        cout << "Iteracoes com x^0 automatico (b_i/a_ii): " << autoInitResult.getTotalIterations() << endl;
+        cout << "Iteracoes com x^0 = {0, 0, 0}:          " << zeroInitResult.getTotalIterations() << endl;
+
+        cout << "\n=== TESTE: PERMUTACAO DE LINHAS PARA CRITERIOS (LINHAS / SASSENFELD) ===\n";
+        Matrix partialPivotMatrix({
+            {0, 6, 1},
+            {5, 3, 1},
+            {1, 6, 7}
+        });
+        vector<MethodComparisonItem> partialPivotComparison = comparisonService.compare(
+            partialPivotMatrix,
+            b,
+            solverEpsilon
+        );
+        comparisonService.printSummaryTable(partialPivotComparison);
+
+        cout << "\n=== TESTE: PERMUTACAO DE LINHAS/COLUNAS PARA CRITERIOS ===\n";
+        Matrix totalPivotMatrix({
+            {0, 2, 1},
+            {5, 0, 0},
+            {0, 5, 0}
+        });
+        vector<MethodComparisonItem> totalPivotComparison = comparisonService.compare(
+            totalPivotMatrix,
+            b,
+            solverEpsilon
+        );
+        comparisonService.printSummaryTable(totalPivotComparison);
+        comparisonService.printDisplacementComparison(totalPivotComparison);
+
+    } catch (const exception& error) {
+        cerr << "Erro: " << error.what() << endl;
+        return 1;
+    }
 
     return 0;
 }

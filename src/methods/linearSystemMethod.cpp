@@ -336,7 +336,7 @@ LinearSystemMethod::PermutedSystem LinearSystemMethod::prepareSystemByCriteria(
         };
     }
 
-    // 3. Tenta permutacao de colunas (combinada com linhas) para satisfazer o(s) criterio(s)
+    // Tenta permutacao de colunas (combinada com linhas) para satisfazer o(s) criterio(s)
     if (n <= 7) {
         vector<size_t> colPerm = identityPerm;
         while (next_permutation(colPerm.begin(), colPerm.end())) {
@@ -350,7 +350,7 @@ LinearSystemMethod::PermutedSystem LinearSystemMethod::prepareSystemByCriteria(
         }
     }
 
-    // 4. Se nenhuma permutacao satisfaz os criterios, garante ao menos diagonal nao nula
+    // Se nenhuma permutacao satisfaz os criterios, garante ao menos diagonal nao nula
     if (!hasZeroDiagonal(A)) {
         return {A, b, identityPerm};
     }
