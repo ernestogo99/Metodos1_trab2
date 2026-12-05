@@ -15,10 +15,10 @@ LinearSystemResult JacobiMethod::solve(
 ) const {
     validateInputs(A, b, epsilon, maxIterations, initialGuess);
 
-    PivotedSystem pivoted = prepareSystemWithPivoting(A, b);
-    const Matrix& workA = pivoted.A;
-    const vector<double>& workB = pivoted.b;
-    const vector<size_t>& colPerm = pivoted.columnPermutation;
+    PermutedSystem permuted = prepareSystemByCriteria(A, b, false);
+    const Matrix& workA = permuted.A;
+    const vector<double>& workB = permuted.b;
+    const vector<size_t>& colPerm = permuted.columnPermutation;
 
     size_t n = workA.getRowCount();
 
