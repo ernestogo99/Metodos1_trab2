@@ -337,46 +337,6 @@ int main() {
         );
         comparisonService.printDetailedReport(referenceComparison);
 
-        cout << "\n=== TESTE: CRITERIOS DE CONVERGENCIA (LINHAS E SASSENFELD) ===\n\n";
-        cout << "Matriz de referencia - Criterio das linhas: "
-             << (LinearSystemMethod::satisfiesRowCriterion(A) ? "Sim" : "Nao") << endl;
-        cout << "Matriz de referencia - Criterio de Sassenfeld: "
-             << (LinearSystemMethod::satisfiesSassenfeldCriterion(A) ? "Sim" : "Nao") << endl;
-
-        cout << "\n=== TESTE: ISOLAMENTO AUTOMATICO DO GAUSS-SEIDEL (x_i^0 = b_i / a_ii) ===\n\n";
-        auto seidelMethod = Factory::createMethod(MethodType::GaussSeidel);
-        LinearSystemResult autoInitResult = seidelMethod->solve(A, b, solverEpsilon);
-        LinearSystemResult zeroInitResult = seidelMethod->solve(A, b, solverEpsilon, 1000, {0.0, 0.0, 0.0});
-        cout << "Iteracoes com x^0 automatico (b_i/a_ii): " << autoInitResult.getTotalIterations() << endl;
-        cout << "Iteracoes com x^0 = {0, 0, 0}:          " << zeroInitResult.getTotalIterations() << endl;
-
-        cout << "\n=== TESTE: PERMUTACAO DE LINHAS PARA CRITERIOS (LINHAS / SASSENFELD) ===\n";
-        Matrix partialPivotMatrix({
-            {0, 6, 1},
-            {5, 3, 1},
-            {1, 6, 7}
-        });
-        vector<MethodComparisonItem> partialPivotComparison = comparisonService.compare(
-            partialPivotMatrix,
-            b,
-            solverEpsilon
-        );
-        comparisonService.printSummaryTable(partialPivotComparison);
-
-        cout << "\n=== TESTE: PERMUTACAO DE LINHAS/COLUNAS PARA CRITERIOS ===\n";
-        Matrix totalPivotMatrix({
-            {0, 2, 1},
-            {5, 0, 0},
-            {0, 5, 0}
-        });
-        vector<MethodComparisonItem> totalPivotComparison = comparisonService.compare(
-            totalPivotMatrix,
-            b,
-            solverEpsilon
-        );
-        comparisonService.printSummaryTable(totalPivotComparison);
-        comparisonService.printDisplacementComparison(totalPivotComparison);
-
     } catch (const exception& error) {
         cerr << "Erro: " << error.what() << endl;
         return 1;
