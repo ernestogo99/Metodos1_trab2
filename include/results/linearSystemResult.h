@@ -2,7 +2,7 @@
 #ifndef LINEARSYSTEMRESULT_H
 #define LINEARSYSTEMRESULT_H
 
-#include "iterationstep.h"
+#include "IterationStep.h"
 
 #include <vector>
 
