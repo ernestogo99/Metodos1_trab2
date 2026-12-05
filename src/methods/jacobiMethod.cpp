@@ -1,5 +1,4 @@
-
-#include "jacobimethod.h"
+#include "jacobiMethod.h"
 
 #include <algorithm>
 #include <cmath>
@@ -11,85 +10,40 @@ LinearSystemResult JacobiMethod::solve(
     const Matrix& A,
     const vector<double>& b,
     double epsilon,
-    size_t maxIterations
+    size_t maxIterations,
+    const vector<double>& initialGuess
 ) const {
+    validateInputs(A, b, epsilon, maxIterations, initialGuess);
 
-  
-    if (!A.isSquare()) {
-        throw invalid_argument(
-            "A matriz dos coeficientes deve ser quadrada."
-        );
-    }
+    PivotedSystem pivoted = prepareSystemWithPivoting(A, b);
+    const Matrix& workA = pivoted.A;
+    const vector<double>& workB = pivoted.b;
+    const vector<size_t>& colPerm = pivoted.columnPermutation;
 
-    size_t n = A.getRowCount();
+    size_t n = workA.getRowCount();
 
-    if (b.size() != n) {
-        throw invalid_argument(
-            "O vetor b deve possuir a mesma dimensao da matriz A."
-        );
-    }
-
-
-    if (!isfinite(epsilon) || epsilon <= 0.0) {
-        throw invalid_argument(
-            "A precisao deve ser um numero positivo e finito."
-        );
-    }
-
-    if (maxIterations == 0) {
-        throw invalid_argument(
-            "O limite de iteracoes deve ser maior que zero."
-        );
-    }
-
-    for (size_t i = 0; i < n; i++) {
-        if (!isfinite(b[i])) {
-            throw invalid_argument(
-                "O vetor b possui um valor nao finito."
-            );
-        }
-
-        for (size_t j = 0; j < n; j++) {
-            if (!isfinite(A.getElement(i, j))) {
-                throw invalid_argument(
-                    "A matriz A possui um valor nao finito."
-                );
-            }
-        }
-
-        if (A.getElement(i, i) == 0.0) {
-            throw invalid_argument(
-                "A diagonal principal nao pode possuir elementos iguais a zero."
-            );
-        }
-    }
-
-
-    vector<double> current(n, 0.0);
+    vector<double> current = initialGuess.empty()
+        ? vector<double>(n, 0.0)
+        : permuteVector(initialGuess, colPerm);
 
     vector<IterationStep> history;
-
     double error = 0.0;
     bool converged = false;
     size_t iteration = 0;
 
-
     for (iteration = 1; iteration <= maxIterations; iteration++) {
-
         vector<double> next(n, 0.0);
 
-
         for (size_t i = 0; i < n; i++) {
-
             double sum = 0.0;
 
             for (size_t j = 0; j < n; j++) {
                 if (i != j) {
-                    sum += A.getElement(i, j) * current[j];
+                    sum += workA.getElement(i, j) * current[j];
                 }
             }
 
-            next[i] = (b[i] - sum) / A.getElement(i, i);
+            next[i] = (workB[i] - sum) / workA.getElement(i, i);
 
             if (!isfinite(next[i])) {
                 throw runtime_error(
@@ -98,29 +52,22 @@ LinearSystemResult JacobiMethod::solve(
             }
         }
 
-
         error = 0.0;
-
         for (size_t i = 0; i < n; i++) {
             error = max(error, abs(next[i] - current[i]));
         }
 
-  
-        history.emplace_back(iteration, next, error);
-
-    
+        history.emplace_back(iteration, unpermuteVector(next, colPerm), error);
         current = next;
 
-   
         if (error <= epsilon) {
             converged = true;
             break;
         }
     }
 
-
     return LinearSystemResult(
-        current,
+        unpermuteVector(current, colPerm),
         history,
         iteration,
         error,
