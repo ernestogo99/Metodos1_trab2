@@ -40,6 +40,8 @@ public:
 
     void printColumnHistories(
         const std::string& methodName,
+        const Matrix& A,
+        const std::vector<std::vector<double>>& columnRhsVectors,
         const std::vector<LinearSystemResult>& columnResults
     ) const;
 

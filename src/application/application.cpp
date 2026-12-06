@@ -144,6 +144,8 @@ void Application::executeMethodFlow(
     size_t n = config.A.getRowCount();
     IdentityMatrix identity(n);
     Matrix inverse(n, n, 0.0);
+    std::vector<std::vector<double>> columnRhsVectors;
+    columnRhsVectors.reserve(n);
     std::vector<LinearSystemResult> columnResults;
     columnResults.reserve(n);
 
@@ -173,6 +175,7 @@ void Application::executeMethodFlow(
             inverse.setElement(row, col, sol[row]);
         }
 
+        columnRhsVectors.push_back(std::move(ek));
         columnResults.push_back(std::move(colResult));
     }
 
@@ -195,5 +198,5 @@ void Application::executeMethodFlow(
         dispResidual
     );
 
-    view.printColumnHistories(methodName, columnResults);
+    view.printColumnHistories(methodName, config.A, columnRhsVectors, columnResults);
 }
