@@ -33,13 +33,13 @@ int Application::run() {
 
 void Application::handleDefaultFlow() {
     SimulationConfig config = SimulationInput::readDefaultConfig(in, out);
-    view.printSystemSummary(config.A, config.b, config.epsilon);
+    view.printSystemSummary(config.A, config.b, config.epsilon, config.initialGuess);
     runMethodsMenu(config);
 }
 
 void Application::handleCustomFlow() {
     SimulationConfig config = SimulationInput::readCustomConfig(in, out);
-    view.printSystemSummary(config.A, config.b, config.epsilon);
+    view.printSystemSummary(config.A, config.b, config.epsilon, config.initialGuess);
     runMethodsMenu(config);
 }
 

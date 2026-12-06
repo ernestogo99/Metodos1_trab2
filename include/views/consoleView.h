@@ -22,7 +22,8 @@ public:
     void printSystemSummary(
         const Matrix& A,
         const std::vector<double>& b,
-        double epsilon
+        double epsilon,
+        const std::vector<double>& initialGuess = {}
     ) const;
 
     void printComparisonResults(

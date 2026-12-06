@@ -41,7 +41,8 @@ void ConsoleView::showError(const std::string& message) const {
 void ConsoleView::printSystemSummary(
     const Matrix& A,
     const std::vector<double>& b,
-    double epsilon
+    double epsilon,
+    const std::vector<double>& initialGuess
 ) const {
     std::ios_base::fmtflags flags = out.flags();
     std::streamsize prec = out.precision();
@@ -64,6 +65,15 @@ void ConsoleView::printSystemSummary(
     out << "Vetor b:\n";
     for (size_t i = 0; i < b.size(); i++) {
         out << "  b[" << (i + 1) << "] = " << b[i] << '\n';
+    }
+
+    if (initialGuess.empty()) {
+        out << "Chute inicial (x^0): Automatico\n";
+    } else {
+        out << "Chute inicial (x^0):\n";
+        for (size_t i = 0; i < initialGuess.size(); i++) {
+            out << "  x0[" << (i + 1) << "] = " << initialGuess[i] << '\n';
+        }
     }
 
     out.flags(flags);
