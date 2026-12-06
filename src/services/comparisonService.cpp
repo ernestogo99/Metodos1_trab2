@@ -185,7 +185,7 @@ void ComparisonService::printSummaryTable(
     const std::string separator(116, '=');
 
     out << '\n' << separator << '\n';
-    out << "RESUMO COMPARATIVO DOS METODOS (ETAPA 7)\n";
+    out << "RESUMO COMPARATIVO DOS METODOS\n";
     out << separator << '\n';
     out << std::left
         << std::setw(18) << "Metodo"
