@@ -1,6 +1,6 @@
 #include "comparisonService.h"
 
-#include "../matrices/identitymatrix.h"
+#include "identitymatrix.h"
 #include "matrixInverseService.h"
 
 #include <algorithm>

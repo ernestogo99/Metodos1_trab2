@@ -1,10 +1,10 @@
 #include "application.h"
 
-#include "../factory/factory.h"
-#include "../matrices/identitymatrix.h"
-#include "../services/comparisonService.h"
-#include "../services/displacementService.h"
-#include "../services/matrixInverseService.h"
+#include "factory.h"
+#include "identitymatrix.h"
+#include "comparisonService.h"
+#include "displacementService.h"
+#include "matrixInverseService.h"
 
 #include <algorithm>
 #include <cmath>

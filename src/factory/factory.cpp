@@ -1,7 +1,7 @@
 #include "factory.h"
 
-#include "../methods/gaussSeidelMethod.h"
-#include "../methods/jacobiMethod.h"
+#include "gaussSeidelMethod.h"
+#include "jacobiMethod.h"
 
 #include <stdexcept>
 
