@@ -14,7 +14,7 @@ Para compilar e executar:
 make run
 ```
 
-Para remover o executável
+Para remover o executável:
 
 ```sh
 make clean
@@ -69,15 +69,17 @@ $$
 
 ### Parâmetros de referência (Calibração — Tema 2)
 
+```math
+\boldsymbol{A} = \begin{bmatrix} 5 & 3 & 1 \\ 5 & 6 & 1 \\ 1 & 6 & 7 \end{bmatrix}, \qquad \boldsymbol{b} = \begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}
+```
+
 | Parâmetro | Valor |
 | :--- | :--- |
 | Dimensão ($n$) | $3$ |
-| Matriz $\boldsymbol{A}$ | $\begin{bmatrix} 5 & 3 & 1 \\ 5 & 6 & 1 \\ 1 & 6 & 7 \end{bmatrix}$ |
-| Vetor $\boldsymbol{b}$ | $\begin{bmatrix} 1 \\ 2 \\ 3 \end{bmatrix}$ |
 | Precisão de teste ($\varepsilon$) | $10^{-6}$ (`0.000001`) |
 | Limite físico de segurança | $0{,}4\text{ cm}$ |
 
-**Restrição física:** caso algum deslocamento ultrapasse $0{,}4\text{ cm}$ em módulo ($|d_i| > 0{,}4$), podem ocorrer sérios danos ao sistema físico. Por isso, além da convergência numérica, a aplicação avalia individualmente cada componente $d_i$ em módulo após o cálculo.
+**Restrição física:** caso algum deslocamento ultrapasse $0{,}4\text{ cm}$ em módulo ($\lvert d_i \rvert > 0{,}4$), podem ocorrer sérios danos ao sistema físico. Por isso, além da convergência numérica, a aplicação avalia individualmente cada componente $d_i$ em módulo após o cálculo.
 
 ## 3. Metodologia
 
@@ -113,24 +115,24 @@ $$
 
 ## 4. Critério de convergência
 
-Para avaliar a convergência em cada sistema linear resolvido, foram utilizados dois indicadores baseados na norma infinita ($\|\cdot\|_\infty$):
+Para avaliar a convergência em cada sistema linear resolvido, foram utilizados dois indicadores baseados na norma infinita ($\lVert \cdot \rVert_\infty$):
 
 **Erro absoluto entre aproximações consecutivas:**
 
 $$
-E^{(k)} = \left\|\boldsymbol{x}^{(k+1)} - \boldsymbol{x}^{(k)}\right\|_\infty
+E^{(k)} = \left\lVert \boldsymbol{x}^{(k+1)} - \boldsymbol{x}^{(k)} \right\rVert_\infty
 $$
 
 **Resíduo do sistema:**
 
 $$
-R^{(k)} = \left\|\boldsymbol{A}\boldsymbol{x}^{(k+1)} - \boldsymbol{b}\right\|_\infty
+R^{(k)} = \left\lVert \boldsymbol{A}\boldsymbol{x}^{(k+1)} - \boldsymbol{b} \right\rVert_\infty
 $$
 
 A convergência é considerada atingida quando o critério de parada definido pela precisão $\varepsilon$ informada pelo usuário é satisfeito, respeitando também um limite máximo de iterações para evitar laços infinitos em sistemas divergentes. Além disso, após montar $\boldsymbol{A}^{-1}$ e calcular $\boldsymbol{d}$, o sistema verifica:
 
-- Resíduo da inversa: $\left\|\boldsymbol{A}\boldsymbol{A}^{-1} - \boldsymbol{I}\right\|_\infty$
-- Resíduo dos deslocamentos: $\left\|\boldsymbol{A}\boldsymbol{d} - \boldsymbol{b}\right\|_\infty$
+- Resíduo da inversa: $\left\lVert \boldsymbol{A}\boldsymbol{A}^{-1} - \boldsymbol{I} \right\rVert_\infty$
+- Resíduo dos deslocamentos: $\left\lVert \boldsymbol{A}\boldsymbol{d} - \boldsymbol{b} \right\rVert_\infty$
 
 ## 5. Arquitetura da implementação
 
@@ -201,75 +203,88 @@ Os resultados abaixo foram obtidos executando a opção **1 (Testes com valores 
 
 ### 6.1. Gauss-Jacobi
 
-Para o sistema de calibração, o método de **Gauss-Jacobi** convergiu nas três colunas da matriz identidade, exigindo **135**, **133** e **120** iterações para as colunas 1, 2 e 3, respectivamente.
+Para o sistema de calibração, o método de **Gauss-Jacobi** convergiu nas três colunas da matriz identidade, exigindo **135**, **133** e **120** iterações para as colunas 1, 2 e 3, respectivamente (**388** iterações no total para montar $\boldsymbol{A}^{-1}$).
 
 **Matriz Inversa ($\boldsymbol{A}^{-1}$):**
 
-$$
+```math
 \boldsymbol{A}^{-1} \approx
 \begin{bmatrix}
 0{,}35294155 & -0{,}14705844 & -0{,}02941216 \\
 -0{,}33333291 & 0{,}33333377 & -0{,}00000044 \\
 0{,}23529457 & -0{,}26470542 & 0{,}14705835
 \end{bmatrix}
-$$
+```
 
 **Indicadores:**
 
 | Indicador | Valor |
 | :--- | ---: |
 | Convergência | Sim |
-| Iterações por coluna (Col. 1 / Col. 2 / Col. 3) | 135 / 133 / 120 |
-| Resíduo $\|\boldsymbol{A}\boldsymbol{A}^{-1} - \boldsymbol{I}\|_\infty$ | $6{,}368 \times 10^{-6}$ |
-| Resíduo $\|\boldsymbol{A}\boldsymbol{d} - \boldsymbol{b}\|_\infty$ | $5{,}817 \times 10^{-7}$ |
+| Iterações por coluna da inversa (Col. 1 / Col. 2 / Col. 3) | 135 / 133 / 120 (Total: 388) |
+| Iterações na resolução direta ($\boldsymbol{A}\boldsymbol{d} = \boldsymbol{b}$) | 150 |
+| Resíduo $\lVert \boldsymbol{A}\boldsymbol{A}^{-1} - \boldsymbol{I} \rVert_\infty$ | $6{,}368 \times 10^{-6}$ |
+| Resíduo $\lVert \boldsymbol{A}\boldsymbol{d} - \boldsymbol{b} \rVert_\infty$ | $5{,}817 \times 10^{-7}$ |
 
 ### 6.2. Gauss-Seidel
 
-Para o mesmo sistema de calibração, o método de **Gauss-Seidel** apresentou convergência substancialmente mais rápida, exigindo **19**, **18** e **4** iterações para as colunas 1, 2 e 3, respectivamente.
+Para o mesmo sistema de calibração, o método de **Gauss-Seidel** apresentou convergência substancialmente mais rápida, exigindo **19**, **18** e **4** iterações para as colunas 1, 2 e 3, respectivamente (**41** iterações no total para montar $\boldsymbol{A}^{-1}$).
 
 **Matriz Inversa ($\boldsymbol{A}^{-1}$):**
 
-$$
+```math
 \boldsymbol{A}^{-1} \approx
 \begin{bmatrix}
 0{,}35294060 & -0{,}14705825 & -0{,}02941175 \\
 -0{,}33333270 & 0{,}33333270 & 0{,}00000000 \\
 0{,}23529366 & -0{,}26470542 & 0{,}14705882
 \end{bmatrix}
-$$
+```
 
 **Indicadores:**
 
 | Indicador | Valor |
-| --- | --- |
+| :--- | ---: |
 | Convergência | Sim |
-| Iterações por coluna (Col. 1 / Col. 2 / Col. 3) | 19 / 18 / 4 |
-| Resíduo $\|\boldsymbol{A}\boldsymbol{A}^{-1} - \boldsymbol{I}\|_\infty$ | $1{,}445 \times 10^{-6}$ |
-| Resíduo $\|\boldsymbol{A}\boldsymbol{d} - \boldsymbol{b}\|_\infty$ | $1{,}731 \times 10^{-6}$ |
+| Iterações por coluna da inversa (Col. 1 / Col. 2 / Col. 3) | 19 / 18 / 4 (Total: 41) |
+| Iterações na resolução direta ($\boldsymbol{A}\boldsymbol{d} = \boldsymbol{b}$) | 6 |
+| Resíduo $\lVert \boldsymbol{A}\boldsymbol{A}^{-1} - \boldsymbol{I} \rVert_\infty$ | $1{,}445 \times 10^{-6}$ |
+| Resíduo $\lVert \boldsymbol{A}\boldsymbol{d} - \boldsymbol{b} \rVert_\infty$ | $1{,}731 \times 10^{-6}$ |
 
 > **Nota:** A solução analítica exata é:
->
-> $$
-> \boldsymbol{A}^{-1} = \frac{1}{34}\begin{bmatrix} 12 & -5 & -1 \\ -\frac{34}{3} & \frac{34}{3} & 0 \\ 8 & -9 & 5 \end{bmatrix} \approx \begin{bmatrix} 0{,}35294118 & -0{,}14705882 & -0{,}02941176 \\ -0{,}33333333 & 0{,}33333333 & 0{,}00000000 \\ 0{,}23529412 & -0{,}26470588 & 0{,}14705882 \end{bmatrix}
-> $$
+
+```math
+\boldsymbol{A}^{-1} = \frac{1}{34}\begin{bmatrix} 12 & -5 & -1 \\ -\frac{34}{3} & \frac{34}{3} & 0 \\ 8 & -9 & 5 \end{bmatrix} \approx \begin{bmatrix} 0{,}35294118 & -0{,}14705882 & -0{,}02941176 \\ -0{,}33333333 & 0{,}33333333 & 0{,}00000000 \\ 0{,}23529412 & -0{,}26470588 & 0{,}14705882 \end{bmatrix}
+```
 
 ### 6.3. Comparação dos deslocamentos e métodos
 
+#### Comparação de esforço iterativo (Inversa vs. Sistema Direto)
+
+Na opção de comparação do sistema (**Etapa 7**), são exibidas as métricas da resolução direta ($\boldsymbol{A}\boldsymbol{d} = \boldsymbol{b}$), enquanto o cálculo da inversa ($\boldsymbol{A}^{-1}$) resolve $n$ sistemas independentes ($\boldsymbol{A}\boldsymbol{x}_j = \boldsymbol{e}_j$):
+
+| Método | Iterações por coluna ($\boldsymbol{A}^{-1}$) | Total de iterações ($\boldsymbol{A}^{-1}$) | Iterações sistema direto ($\boldsymbol{A}\boldsymbol{d} = \boldsymbol{b}$) |
+| :--- | :---: | :---: | :---: |
+| **Gauss-Jacobi** | 135 / 133 / 120 | 388 | 150 |
+| **Gauss-Seidel** | 19 / 18 / 4 | 41 | 6 |
+
+#### Comparação dos deslocamentos ($\boldsymbol{d} = \boldsymbol{A}^{-1}\boldsymbol{b}$)
+
 | Deslocamento | Gauss-Jacobi (cm) | Gauss-Seidel (cm) | Módulo $\lvert d_i \rvert$ (cm) | Limite (cm) | Status |
-| ------------ | ----------------- | ----------------- | ------------------------------- | ----------- | ------ |
+| :--- | :---: | :---: | :---: | :---: | :---: |
 | $d_1$ | $-0{,}02941180$ | $-0{,}02941113$ | $\approx 0{,}029411$ | $0{,}4$ | SEGURO |
-| $d_2$ | $0{,}33333329$  | $0{,}33333270$  | $\approx 0{,}333333$ | $0{,}4$ | SEGURO |
-| $d_3$ | $0{,}14705878$  | $0{,}14705928$  | $\approx 0{,}147059$ | $0{,}4$ | SEGURO |
+| $d_2$ | $0{,}33333329$ | $0{,}33333270$ | $\approx 0{,}333333$ | $0{,}4$ | SEGURO |
+| $d_3$ | $0{,}14705878$ | $0{,}14705928$ | $\approx 0{,}147059$ | $0{,}4$ | SEGURO |
 
 ### 6.4. Análise do movimento físico
 
 Para o sistema de referência do Tema 2, a solução exata dos deslocamentos é:
 
-$$
+```math
 \boldsymbol{d} = \begin{bmatrix} -1/34 \\ 1/3 \\ 5/34 \end{bmatrix} \approx \begin{bmatrix} -0{,}02941176 \\ 0{,}33333333 \\ 0{,}14705882 \end{bmatrix}\text{ cm}
-$$
+```
 
-Como todos os deslocamentos em módulo ($|d_1| \approx 0{,}0294\text{ cm}$, $|d_2| \approx 0{,}3333\text{ cm}$ e $|d_3| \approx 0{,}1471\text{ cm}$) permanecem abaixo do limite crítico de $0{,}4\text{ cm}$, **o sistema físico opera em condição segura**, sem risco de danos estruturais nesse cenário.
+Como todos os deslocamentos em módulo ($\lvert d_1 \rvert \approx 0{,}0294\text{ cm}$, $\lvert d_2 \rvert \approx 0{,}3333\text{ cm}$ e $\lvert d_3 \rvert \approx 0{,}1471\text{ cm}$) permanecem abaixo do limite crítico de $0{,}4\text{ cm}$, **o sistema físico opera em condição segura**, sem risco de danos estruturais nesse cenário.
 
 ## 7. Funcionalidades da aplicação
 
@@ -292,7 +307,7 @@ A aplicação permite:
 
 A implementação permitiu aplicar e comparar os métodos iterativos de **Gauss-Jacobi** e **Gauss-Seidel** na inversão de matrizes e na resolução de sistemas lineares aplicados a um problema físico de deslocamentos.
 
-Os resultados experimentais confirmaram que ambos os métodos convergem para a mesma matriz inversa $\boldsymbol{A}^{-1}$ e para o mesmo vetor de deslocamentos $\boldsymbol{d}$ dentro da precisão especificada ($\varepsilon = 10^{-6}$). Contudo, o método de **Gauss-Seidel** mostrou-se expressivamente mais eficiente em número de iterações (19, 18 e 4 iterações contra 135, 133 e 120 do Gauss-Jacobi nas três colunas), evidenciando o ganho obtido ao reutilizar imediatamente as estimativas atualizadas durante cada iteração.
+Os resultados experimentais confirmaram que ambos os métodos convergem para a mesma matriz inversa $\boldsymbol{A}^{-1}$ e para o mesmo vetor de deslocamentos $\boldsymbol{d}$ dentro da precisão especificada ($\varepsilon = 10^{-6}$). Contudo, o método de **Gauss-Seidel** mostrou-se expressivamente mais eficiente em número de iterações (41 iterações totais contra 388 do Gauss-Jacobi para o cálculo de $\boldsymbol{A}^{-1}$, e 6 contra 150 na resolução direta), evidenciando o ganho obtido ao reutilizar imediatamente as estimativas atualizadas durante cada iteração.
 
 Por fim, a verificação do limite físico de $0{,}4\text{ cm}$ demonstrou que, para o sistema de calibração proposto, nenhum componente ultrapassa o limiar crítico, garantindo a integridade física do sistema.
 
