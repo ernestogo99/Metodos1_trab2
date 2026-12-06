@@ -3,7 +3,7 @@
 #define MATRIXINVERSESERVICE_H
 
 #include "../matrices/matrix.h"
-#include "../methods/linearsystemmethod.h"
+#include "../methods/linearSystemMethod.h"
 
 class MatrixInverseService {
 public:

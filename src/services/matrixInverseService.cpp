@@ -1,5 +1,5 @@
 
-#include "matrixinverseservice.h"
+#include "matrixInverseService.h"
 
 #include "identitymatrix.h"
 

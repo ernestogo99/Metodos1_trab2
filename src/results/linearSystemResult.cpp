@@ -1,5 +1,5 @@
 
-#include "linearsystemresult.h"
+#include "linearSystemResult.h"
 
 using namespace std;
 
