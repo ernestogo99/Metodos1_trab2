@@ -22,27 +22,19 @@ public:
     void printSystemSummary(
         const Matrix& A,
         const std::vector<double>& b,
-        double epsilon
-    ) const;
-
-    void printSingleMethodResult(
-        const std::string& methodName,
-        const LinearSystemResult& sysResult,
-        const Matrix& inverseMatrix,
-        double inverseResidual,
-        const DisplacementResult& dispResult,
-        double displacementResidual
+        double epsilon,
+        const std::vector<double>& initialGuess = {}
     ) const;
 
     void printComparisonResults(
         const std::vector<MethodComparisonItem>& results
     ) const;
 
-    void printColumnHistories(
+    void printMethodHistory(
         const std::string& methodName,
         const Matrix& A,
-        const std::vector<std::vector<double>>& columnRhsVectors,
-        const std::vector<LinearSystemResult>& columnResults
+        const std::vector<double>& b,
+        const LinearSystemResult& result
     ) const;
 
 private:

@@ -41,7 +41,8 @@ void ConsoleView::showError(const std::string& message) const {
 void ConsoleView::printSystemSummary(
     const Matrix& A,
     const std::vector<double>& b,
-    double epsilon
+    double epsilon,
+    const std::vector<double>& initialGuess
 ) const {
     std::ios_base::fmtflags flags = out.flags();
     std::streamsize prec = out.precision();
@@ -66,46 +67,14 @@ void ConsoleView::printSystemSummary(
         out << "  b[" << (i + 1) << "] = " << b[i] << '\n';
     }
 
-    out.flags(flags);
-    out.precision(prec);
-}
-
-void ConsoleView::printSingleMethodResult(
-    const std::string& methodName,
-    const LinearSystemResult& sysResult,
-    const Matrix& inverseMatrix,
-    double inverseResidual,
-    const DisplacementResult& dispResult,
-    double displacementResidual
-) const {
-    std::ios_base::fmtflags flags = out.flags();
-    std::streamsize prec = out.precision();
-
-    out << "\n============================================\n"
-        << "RESULTADO - " << methodName << "\n"
-        << "============================================\n"
-        << "Convergiu: " << (sysResult.hasConverged() ? "Sim" : "Nao") << '\n'
-        << "Iteracoes (ultimo sistema): " << sysResult.getTotalIterations() << '\n'
-        << std::scientific << std::setprecision(3)
-        << "Erro final (ultimo sistema): " << sysResult.getFinalError() << '\n'
-        << "Residuo ||A * A^-1 - I||_inf: " << inverseResidual << '\n'
-        << "Residuo ||A * d - b||_inf: " << displacementResidual << '\n';
-
-    out.flags(flags);
-    out.precision(prec);
-    out << std::fixed << std::setprecision(8);
-
-    out << "\nMatriz Inversa (A^-1):\n";
-    for (size_t i = 0; i < inverseMatrix.getRowCount(); i++) {
-        for (size_t j = 0; j < inverseMatrix.getColumnCount(); j++) {
-            out << std::setw(14) << inverseMatrix.getElement(i, j);
+    if (initialGuess.empty()) {
+        out << "Chute inicial (x^0): Automatico\n";
+    } else {
+        out << "Chute inicial (x^0):\n";
+        for (size_t i = 0; i < initialGuess.size(); i++) {
+            out << "  x0[" << (i + 1) << "] = " << initialGuess[i] << '\n';
         }
-        out << '\n';
     }
-
-    out << '\n';
-    DisplacementService displacementService;
-    displacementService.printReport(dispResult, methodName, out);
 
     out.flags(flags);
     out.precision(prec);
@@ -133,13 +102,14 @@ double computeStepResidual(
 }
 }
 
-void ConsoleView::printColumnHistories(
+void ConsoleView::printMethodHistory(
     const std::string& methodName,
     const Matrix& A,
-    const std::vector<std::vector<double>>& columnRhsVectors,
-    const std::vector<LinearSystemResult>& columnResults
+    const std::vector<double>& b,
+    const LinearSystemResult& result
 ) const {
-    if (columnResults.empty()) {
+    const std::vector<IterationStep>& history = result.getHistory();
+    if (history.empty()) {
         return;
     }
 
@@ -155,46 +125,38 @@ void ConsoleView::printColumnHistories(
     const std::string doubleLine(totalWidth, '=');
     const std::string dashLine(totalWidth, '-');
 
-    for (size_t col = 0; col < columnResults.size(); col++) {
-        const LinearSystemResult& res = columnResults[col];
-        const std::vector<double>& rhs = (col < columnRhsVectors.size())
-            ? columnRhsVectors[col]
-            : std::vector<double>(n, 0.0);
+    out << '\n' << doubleLine << '\n'
+        << "HISTORICO DE ITERACOES - " << methodName
+        << " (" << (result.hasConverged() ? "Convergiu" : "Nao convergiu") << ")\n"
+        << doubleLine << '\n';
 
-        out << '\n' << doubleLine << '\n'
-            << "HISTORICO DE ITERACOES - " << methodName
-            << " | COLUNA " << (col + 1)
-            << " (" << (res.hasConverged() ? "Convergiu" : "Nao convergiu") << ")\n"
-            << doubleLine << '\n';
-
-        out << std::left << std::setw(iterColWidth) << "Iter.";
-        for (size_t i = 0; i < n; i++) {
-            out << std::setw(valColWidth) << ("x" + std::to_string(i + 1));
-        }
-        out << std::setw(metricColWidth) << "Erro"
-            << "Residuo ||Ax-e||\n";
-        out << dashLine << '\n';
-
-        for (const IterationStep& step : res.getHistory()) {
-            const std::vector<double>& currApprox = step.getApproximation();
-            double stepRes = computeStepResidual(A, currApprox, rhs);
-
-            out << std::left << std::setw(iterColWidth) << step.getIteration();
-            out << std::fixed << std::setprecision(8);
-            for (size_t i = 0; i < currApprox.size(); i++) {
-                out << std::setw(valColWidth) << currApprox[i];
-            }
-
-            out << std::scientific << std::setprecision(3)
-                << std::setw(metricColWidth) << step.getError()
-                << stepRes << '\n';
-
-            out.flags(flags);
-            out.precision(prec);
-        }
-
-        out << doubleLine << '\n';
+    out << std::left << std::setw(iterColWidth) << "Iter.";
+    for (size_t i = 0; i < n; i++) {
+        out << std::setw(valColWidth) << ("x" + std::to_string(i + 1));
     }
+    out << std::setw(metricColWidth) << "Erro"
+        << "Residuo ||Ax-b||\n";
+    out << dashLine << '\n';
+
+    for (const IterationStep& step : history) {
+        const std::vector<double>& currApprox = step.getApproximation();
+        double stepRes = computeStepResidual(A, currApprox, b);
+
+        out << std::left << std::setw(iterColWidth) << step.getIteration();
+        out << std::fixed << std::setprecision(8);
+        for (size_t i = 0; i < currApprox.size(); i++) {
+            out << std::setw(valColWidth) << currApprox[i];
+        }
+
+        out << std::scientific << std::setprecision(3)
+            << std::setw(metricColWidth) << step.getError()
+            << stepRes << '\n';
+
+        out.flags(flags);
+        out.precision(prec);
+    }
+
+    out << doubleLine << '\n';
 
     out.flags(flags);
     out.precision(prec);

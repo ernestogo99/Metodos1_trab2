@@ -19,6 +19,7 @@ private:
 
     void handleDefaultFlow();
     void handleCustomFlow();
+    void runMethodsMenu(const SimulationConfig& config);
 
     void executeMethodFlow(
         MethodType methodType,

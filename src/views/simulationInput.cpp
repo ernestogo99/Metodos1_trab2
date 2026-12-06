@@ -141,13 +141,31 @@ SimulationConfig SimulationInput::readCustomConfig(
         "\nInforme a precisao (epsilon): "
     );
 
+    out << "\nChute inicial (x^0):\n"
+        << "1. Usar chute inicial automatico\n"
+        << "2. Informar valores do chute inicial\n";
+    int guessOption = readMenuOption(in, out, 1, 2);
+
+    std::vector<double> initialGuess;
+    if (guessOption == 2) {
+        initialGuess.resize(n, 0.0);
+        out << "\nInforme os elementos do chute inicial x^0 (" << n << "x1):\n";
+        for (size_t i = 0; i < n; i++) {
+            initialGuess[i] = readFiniteDouble(
+                in,
+                out,
+                "x0[" + std::to_string(i + 1) + "]: "
+            );
+        }
+    }
+
     return SimulationConfig{
         A,
         b,
         epsilon,
         maxIterations,
         safetyLimit,
-        {}
+        initialGuess
     };
 }
 

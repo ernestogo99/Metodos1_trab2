@@ -22,9 +22,15 @@ LinearSystemResult JacobiMethod::solve(
 
     size_t n = workA.getRowCount();
 
-    vector<double> current = initialGuess.empty()
-        ? vector<double>(n, 0.0)
-        : permuteVector(initialGuess, colPerm);
+    vector<double> current(n, 0.0);
+    if (initialGuess.empty()) {
+        // Isolamento automatico: x_i^(0) = b_i / a_ii
+        for (size_t i = 0; i < n; i++) {
+            current[i] = workB[i] / workA.getElement(i, i);
+        }
+    } else {
+        current = permuteVector(initialGuess, colPerm);
+    }
 
     vector<IterationStep> history;
     double error = 0.0;
